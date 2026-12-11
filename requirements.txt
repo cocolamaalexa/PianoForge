@@ -1,0 +1,43 @@
+# PianoForge runtime dependencies.
+# Install the core UI/engine set first; the audio-transcription extras are
+# heavy (PyTorch) and only needed for the "approximate" audio pipeline.
+
+# --- core ---
+PySide6>=6.6
+pyobjc-framework-Quartz>=10.0 ; sys_platform == "darwin"
+mido>=1.3
+numpy>=1.26
+
+# NOTE: pynput is deliberately NOT used. It resolves a character to a virtual
+# key code through Carbon's TISCopyCurrentKeyboardInputSource, which trips a
+# Carbon assertion and kills the process with SIGTRAP (uncatchable from
+# Python) whenever the current input source cannot be validated. PianoForge
+# posts key events through Quartz instead, using an explicit US ANSI virtual
+# key code table, so playback cannot crash the app.
+#
+# pynput>=1.7   # only needed to run an *exported* macro on a machine without
+                # PyObjC; the app itself never imports it.
+
+# --- audio pipeline (Path B: approximate transcription) ---
+soundfile>=0.12
+scipy>=1.11
+librosa>=0.10
+yt-dlp>=2024.1
+
+# --- optional heavy transcription engines ---
+# The default engine is 'basic-pitch'. On macOS + Python 3.13 the TensorFlow
+# wheel it normally depends on does not exist, so install it with the CoreML
+# backend instead of a plain `pip install basic-pitch` (which would try to pull
+# tensorflow-macos and fail):
+#
+#   pip install --no-deps basic-pitch==0.4.0
+#   pip install mir-eval pretty-midi "resampy<0.4.3" coremltools "setuptools<81"
+#
+# Notes:
+#   * setuptools<81 keeps `pkg_resources` available (resampy imports it).
+#   * crepe is an alternative monophonic tracker (needs torch):
+#       pip install crepe
+#   * 'pyin' needs no extra install (it ships with librosa).
+
+# --- packaging ---
+# pyinstaller>=6.0
